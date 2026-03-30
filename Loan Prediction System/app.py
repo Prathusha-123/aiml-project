@@ -1,9 +1,13 @@
+import os
+from pathlib import Path
+
 from flask import Flask, request, render_template
 import pickle
 import numpy as np
 
 app = Flask(__name__, template_folder='.')
-model = pickle.load(open('model.pkl', 'rb'))
+BASE_DIR = Path(__file__).resolve().parent
+model = pickle.load(open(BASE_DIR / 'model.pkl', 'rb'))
 
 @app.route('/')
 def home():
@@ -109,4 +113,6 @@ def predict():
 
 
 if __name__ == "__main__":
-    app.run(debug=True)
+    port = int(os.getenv("PORT", 10000))
+    debug = os.getenv("FLASK_DEBUG", "False").lower() == "true"
+    app.run(host="0.0.0.0", port=port, debug=debug)
